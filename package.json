@@ -1,0 +1,9 @@
+{
+  "name": "truyencuatoi",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "TruyenCuaToi - Zero-Storage & AI Web Reader",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  }
+}
