@@ -1,0 +1,25 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Caches and logs
+*.log
+server.log
+backend/data/cache/
+.cache/
+
+# Environments
+.env
+.venv/
+env/
+venv/
+ENV/
+
+# Node / Cloudflare Wrangler
+node_modules/
+.wrangler/
+
+# OS generated files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TruyenCuaToi Reader
+GenericName=Web Novel Reader
+Comment=Trình đọc truyện Zero-Storage & AI Dịch 0Đ
+Exec=/home/huyen1905/Xaulem/launch.sh
+Icon=/home/huyen1905/Xaulem/app_icon.png
+Terminal=false
+Categories=Office;Viewer;Literature;Education;
+StartupNotify=true
+StartupWMClass=truyencuatoi-reader
+Keywords=truyencuatoi;mynovel;reader;truyen;novel;69shu;metruyenchu;

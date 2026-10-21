@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TruyenCuaToi Reader - Trình Đọc Truyện Cá Nhân (Zero-Storage & AI Dịch 0Đ)</title>
+  <meta name="description" content="Hệ thống đọc truyện cá nhân đa nguồn theo mô hình On-Demand, tối ưu bộ nhớ 0 MB, AI dịch mượt mà 0 đồng.">
+  <link rel="stylesheet" href="/assets/css/reader.css?v=12">
+  <link rel="manifest" href="/assets/manifest.json">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+</head>
+<body data-theme="dark">
+  <!-- Reading Progress Bar (Top) -->
+  <div id="reading-progress"></div>
+
+  <!-- Navigation HUD (Header) -->
+  <header class="reader-header" id="main-header">
+    <div class="container header-content">
+      <a href="#" class="brand" id="brand-link" onclick="if(window.app) window.app.showHomeView(); return false;">
+        <span class="brand-icon">📖</span>
+        <span>TruyenCuaToi</span>
+        <span class="brand-badge" id="gemini-status-badge">🤖 AI Dịch 0Đ (Tự Động)</span>
+      </a>
+
+      <div class="header-actions">
+        <button class="btn-icon" id="btn-toggle-tts" title="Nghe đọc truyện (TTS)">
+          🎧
+        </button>
+        <button class="btn-icon" id="btn-open-toc" title="Mục lục truyện">
+          📑
+        </button>
+        <button class="btn-icon" id="btn-open-settings" title="Cài đặt giao diện & API Key">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HOME / NOVEL DISCOVERY VIEW ==================== -->
+  <main id="home-view">
+    <div class="container">
+      <section class="hero-card">
+        <h1 class="hero-title">Đọc Truyện <span>Zero-Storage</span><br>AI Dịch Mượt Mà 0 Đồng</h1>
+        <p class="hero-subtitle">
+          Kéo text on-demand trực tiếp từ các trang truyện Trung & Việt, dịch tức thì bằng Gemini Flash Free Tier hoặc Vietphrase offline. Không tốn dung lượng ổ cứng.
+        </p>
+
+        <div class="search-box">
+          <div class="search-input-wrapper">
+            <span class="search-icon-inside">🔍</span>
+            <input 
+              type="text" 
+              id="input-novel-url" 
+              class="search-input" 
+              placeholder="Nhập tên truyện (VD: Nhất Niệm Vĩnh Hằng, Phàm Nhân Tu Tiên...) hoặc dán link..."
+              autocomplete="off"
+            >
+          </div>
+          <button class="btn" id="btn-fetch-novel">
+            <span>Tìm & Đọc</span>
+            <span>⚡</span>
+          </button>
+        </div>
+
+        <div class="source-badges">
+          <span style="font-size: 0.8rem; color: var(--text-muted); margin-right: 0.25rem;">Nguồn hỗ trợ:</span>
+          <span class="source-tag active">Mê Truyện Chữ (Tiếng Việt)</span>
+          <span class="source-tag active">Truyện Full (Tiếng Việt)</span>
+          <span class="source-tag active">69shuba (Raw Tàu)</span>
+          <span class="source-tag active">Biquge & Generic</span>
+          <span style="margin-left: auto; font-size: 0.8rem; color: var(--text-muted);">Thử nhanh:</span>
+          <button class="source-tag btn-sample-novel" data-url="https://truyenfull.live/ngay-tan-the/" title="Thử truyện tiếng Việt từ Truyện Full">
+            📖 TruyenFull: Tận Thế
+          </button>
+          <button class="source-tag btn-sample-novel" data-url="https://metruyenchu.co/truyen/cai-nay-da-quai-co-chut-manh" title="Thử truyện tiếng Việt từ MeTruyenChu">
+            ⚡ MeTruyenChu: Dã Quái
+          </button>
+          <button class="source-tag btn-sample-novel" data-url="https://www.69shuba.com/book/90442.htm" title="Truyện đồng nhân Harry Potter trên 69shu">
+            🪄 69shu: Hogwarts
+          </button>
+        </div>
+      </section>
+
+      <!-- Recent Novels Shelf -->
+      <section class="recent-shelf-section">
+        <div class="section-title">
+          <span>📚 Tủ Sách Đang Đọc</span>
+        </div>
+        <div class="novels-grid" id="recent-novels-grid">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- ==================== RANKINGS / LEADERBOARDS SECTION ==================== -->
+      <section class="rankings-section" id="rankings-section">
+        <!-- Section Header -->
+        <div class="rankings-header-row">
+          <div class="rankings-title-group">
+            <div class="section-title">
+              <svg class="fire-icon-svg" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+                <defs>
+                  <linearGradient id="fireGradHeader" x1="0%" y1="100%" x2="0%" y2="0%">
+                    <stop offset="0%" stop-color="#ef4444" />
+                    <stop offset="50%" stop-color="#f97316" />
+                    <stop offset="100%" stop-color="#fbbf24" />
+                  </linearGradient>
+                </defs>
+                <path fill="url(#fireGradHeader)" d="M12 23c-4.97 0-9-3.8-9-8.5 0-3.23 1.87-6.24 4.09-8.49.56-.57 1.55-.17 1.55.62 0 1.25.5 2.45 1.4 3.32.22.21.57.14.7-.14 1.13-2.38 2.37-4.98 2.37-7.92 0-.67.75-1.07 1.28-.67 3.55 2.7 6.61 7.22 6.61 11.78 0 4.7-4.03 8.5-9 8.5zm-1.5-6.5c0 1.1.9 2 2 2s2-.9 2-2c0-1.5-1.2-2.8-2-3.8-.8 1-2 2.3-2 3.8z"/>
+              </svg>
+              <span>Bảng Xếp Hạng</span>
+              <div class="source-select-wrap">
+                <select id="select-ranking-source" class="select-ranking-source" title="Chọn nguồn truyện để xem bảng xếp hạng">
+                  <option value="metruyenchu" selected>⚡ Mê Truyện Chữ (Web Việt Live)</option>
+                  <option value="tangthuvien">🇻🇳 Tàng Thư Viện (Web Việt)</option>
+                  <option value="truyenfull">📖 Truyện Full (Web Việt)</option>
+                  <option value="featured">💎 Tuyển Chọn TruyenCuaToi</option>
+                  <option value="69shu">🌐 69Shu (Raw Live Tàu)</option>
+                  <option value="biquge">📚 Biquge (Kinh Điển Tàu)</option>
+                </select>
+              </div>
+            </div>
+            <p class="rankings-subtitle" id="rankings-source-desc">
+              Bảng xếp hạng thời gian thực từ Mê Truyện Chữ: nhiều lượt đọc, đề cử, mới nổi, đánh giá cao.
+            </p>
+          </div>
+
+          <div class="rankings-controls-group">
+            <span class="rankings-updated-badge" id="rankings-updated-badge">
+              <span class="pulse-dot"></span>
+              <span id="rankings-updated-text">Đang tải BXH...</span>
+            </span>
+            <button class="btn btn-secondary btn-refresh" id="btn-refresh-rankings" title="Cập nhật bảng xếp hạng thời gian thực">
+              <span class="refresh-icon">🔄</span>
+              <span>Cập nhật BXH</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ranking Type Tabs -->
+        <div class="ranking-tabs-nav" id="ranking-type-tabs" role="tablist">
+          <button class="ranking-tab-btn active" data-type="hot">
+            <span>📈 Lượt Đọc</span>
+            <span class="tab-sub">人气榜</span>
+          </button>
+          <button class="ranking-tab-btn" data-type="latest">
+            <span>🆕 Mới Đăng & Cập Nhật</span>
+            <span class="tab-sub">刚更新/Vừa ra chương</span>
+          </button>
+          <button class="ranking-tab-btn" data-type="vote">
+            <span>⭐ Đề Cử</span>
+            <span class="tab-sub">推荐榜</span>
+          </button>
+          <button class="ranking-tab-btn" data-type="reward">
+            <span>🎁 Tặng Thưởng & Phong Vân</span>
+            <span class="tab-sub">打赏/月票</span>
+          </button>
+          <button class="ranking-tab-btn" data-type="new">
+            <span>⚡ Truyện Mới Hot</span>
+            <span class="tab-sub">新书榜</span>
+          </button>
+          <button class="ranking-tab-btn" data-type="full">
+            <span>🏆 Hoàn Thành</span>
+            <span class="tab-sub">完本榜</span>
+          </button>
+          <button class="ranking-tab-btn" data-type="week">
+            <span>🔥 Tuần Hot</span>
+            <span class="tab-sub">周榜</span>
+          </button>
+        </div>
+
+        <!-- Filter Sub-bar: Categories & Status -->
+        <div class="rankings-filter-bar">
+          <div class="category-pills-wrapper" id="category-pills">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <div class="status-chips-wrapper" id="status-chips">
+            <button class="status-chip active" data-status="0">Tất cả</button>
+            <button class="status-chip" data-status="2">Đang ra</button>
+            <button class="status-chip" data-status="1">Hoàn thành</button>
+          </div>
+        </div>
+
+        <!-- Ranking Items Container -->
+        <div class="rankings-list" id="rankings-list">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ==================== READER VIEW ==================== -->
+  <article id="reader-view">
+    <div class="reader-container">
+      <!-- Novel Info Banner -->
+      <div class="reader-novel-banner">
+        <span class="reader-novel-title" id="reader-novel-name" onclick="if(window.app) window.app.openTOC();">
+          📖 Tên Truyện
+        </span>
+        <span class="reader-status-tag" id="reader-status-tag">
+          ✨ AI Dịch
+        </span>
+      </div>
+
+      <!-- Chapter Title -->
+      <h2 class="reader-chapter-title" id="reader-chapter-title">
+        Đang tải chương...
+      </h2>
+
+      <!-- Chapter Paragraphs -->
+      <div class="reader-body" id="reader-body">
+        <div class="loading-container">
+          <div class="spinner"></div>
+          <p style="margin-top: 1.25rem;">Đang tải và chuẩn bị nội dung...</p>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Floating Bottom Navigation HUD -->
+  <nav class="reader-footer-nav" id="reader-footer-nav" aria-label="Điều hướng chương">
+    <button class="chapter-nav-btn" id="btn-prev-chapter" title="Phím tắt: Mũi tên Trái [←]">
+      <span>←</span>
+      <span>Chương trước</span>
+    </button>
+    <button class="btn-icon" id="btn-back-home" title="Trở về trang chủ">
+      🏠
+    </button>
+    <button class="chapter-nav-btn" id="btn-next-chapter" title="Phím tắt: Mũi tên Phải [→]">
+      <span>Chương sau</span>
+      <span>→</span>
+    </button>
+  </nav>
+
+  <!-- ==================== TABLE OF CONTENTS (TOC) DRAWER ==================== -->
+  <div class="drawer-overlay" id="drawer-overlay"></div>
+  <aside class="toc-drawer" id="toc-drawer" aria-label="Mục lục truyện">
+    <div class="drawer-header">
+      <div>
+        <h3 style="font-size: 1.15rem; font-weight: 700;" id="drawer-novel-title">Mục lục truyện</h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;" id="drawer-novel-subtitle">Từ Chương 1 trở đi</p>
+      </div>
+      <div style="display: flex; gap: 0.4rem; align-items: center;">
+        <button class="btn-icon" id="btn-toggle-toc-sort" title="Đảo thứ tự hiển thị (Hiện tại: Chương 1 → Chương cuối)" style="width: 36px; height: 36px; font-size: 0.95rem;">↕</button>
+        <button class="btn-icon" id="btn-close-toc" style="width: 36px; height: 36px;">✕</button>
+      </div>
+    </div>
+    <div class="drawer-search">
+      <input type="text" id="toc-search-input" placeholder="Tìm số chương hoặc tên chương...">
+    </div>
+    <ul class="toc-list" id="toc-list">
+      <!-- Populated dynamically via JS -->
+    </ul>
+  </aside>
+
+  <!-- ==================== SEARCH RESULTS MODAL ==================== -->
+  <div class="search-results-modal" id="search-results-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="search-backdrop" id="search-backdrop"></div>
+    <div class="search-dialog">
+      <div class="search-modal-header">
+        <div class="search-modal-title-group">
+          <h2 class="search-modal-title">
+            <span class="search-title-icon">🔍</span>
+            <span>Kết Quả Tìm Kiếm: "<strong id="search-modal-keyword">...</strong>"</span>
+          </h2>
+          <p class="search-modal-sub" id="search-modal-count">Đang tìm truyện trên các nguồn...</p>
+        </div>
+        <button class="intro-btn-close" id="btn-close-search" title="Đóng tìm kiếm (Esc)">✕</button>
+      </div>
+
+      <div class="search-modal-body" id="search-modal-body">
+        <!-- Novel cards with multi-source picker dynamically inserted here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NOVEL INTRODUCTION MODAL ==================== -->
+  <div class="novel-intro-modal" id="novel-intro-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="intro-backdrop" id="intro-backdrop"></div>
+    <div class="intro-dialog">
+      <button class="intro-btn-close" id="btn-close-intro" title="Đóng giới thiệu (Esc)">✕</button>
+
+      <div class="intro-scroll-content">
+        <!-- Hero Identity -->
+        <div class="intro-hero">
+          <div class="intro-cover-wrap">
+            <img id="intro-cover-img" src="/assets/icon-192.png" alt="Bìa truyện" onerror="this.src='/assets/icon-192.png'">
+            <span class="intro-status-pill status-serial" id="intro-status-pill">Đang ra</span>
+          </div>
+
+          <div class="intro-details">
+            <h2 class="intro-trans-title" id="intro-trans-title">Tên Truyện Tiếng Việt</h2>
+            <div class="intro-orig-title-wrap">
+              <span>Tên gốc:</span>
+              <span class="intro-orig-title" id="intro-orig-title">书名原版</span>
+            </div>
+
+            <div class="intro-meta-grid">
+              <div class="intro-meta-item">
+                <span class="meta-label">✍️ Tác giả:</span>
+                <span class="meta-value" id="intro-author">Tác giả</span>
+              </div>
+              <div class="intro-meta-item">
+                <span class="meta-label">🏷️ Thể loại:</span>
+                <span class="meta-value" id="intro-category">Thể loại</span>
+              </div>
+              <div class="intro-meta-item">
+                <span class="meta-label">🌐 Nguồn:</span>
+                <span class="meta-value" id="intro-source">69shuba Live</span>
+              </div>
+              <div class="intro-meta-item">
+                <span class="meta-label">📚 Số chương:</span>
+                <span class="meta-value" id="intro-chapter-count">Đang tải...</span>
+              </div>
+            </div>
+
+            <!-- Reading Progress Status Banner -->
+            <div class="intro-progress-banner" id="intro-progress-banner">
+              <div class="progress-banner-icon">📖</div>
+              <div class="progress-banner-info">
+                <div class="progress-banner-title" id="intro-progress-title">Tiến độ đọc của bạn</div>
+                <div class="progress-banner-sub" id="intro-progress-sub">Bạn chưa đọc truyện này lần nào.</div>
+              </div>
+            </div>
+
+            <!-- Core Action Buttons (ALWAYS HAS READ FROM FIRST AND READ CONTINUE) -->
+            <div class="intro-actions-row">
+              <button class="btn btn-intro-primary" id="btn-intro-read-first" title="Bắt đầu đọc từ chương đầu tiên (Chương 1)">
+                <span class="action-icon">▶️</span>
+                <div class="action-texts">
+                  <span class="action-main">Đọc từ đầu</span>
+                  <span class="action-sub">Chương 1</span>
+                </div>
+              </button>
+
+              <button class="btn btn-intro-secondary" id="btn-intro-read-continue" title="Đọc tiếp chương gần nhất hoặc đang đọc dở">
+                <span class="action-icon">⏩</span>
+                <div class="action-texts">
+                  <span class="action-main">Đọc tiếp</span>
+                  <span class="action-sub" id="btn-continue-sub">Chương gần nhất</span>
+                </div>
+              </button>
+
+              <button class="btn btn-intro-outline" id="btn-intro-open-toc" title="Mở danh sách toàn bộ mục lục">
+                <span class="action-icon">📑</span>
+                <span>Mục lục</span>
+              </button>
+
+              <button class="btn btn-intro-outline" id="btn-intro-bookmark" title="Thêm vào tủ sách đang đọc">
+                <span class="action-icon" id="intro-bookmark-icon">⭐</span>
+                <span id="intro-bookmark-text">Tủ sách</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Synopsis / Văn án -->
+        <div class="intro-synopsis-section">
+          <div class="synopsis-header">
+            <span class="synopsis-title">📝 Tóm tắt & Văn án tác phẩm</span>
+            <span class="synopsis-badge">Dịch tiếng Việt</span>
+          </div>
+          <div class="synopsis-content" id="intro-synopsis-content">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Latest Chapters Preview -->
+        <div class="intro-chapters-preview" id="intro-chapters-preview">
+          <div class="preview-header">
+            <span class="preview-title">📑 Các chương đầu tiên (Chương 1 trở đi)</span>
+            <button class="preview-view-all" id="btn-preview-view-all">Xem tất cả trong mục lục ↗</button>
+          </div>
+          <div class="preview-list" id="intro-preview-list">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div class="modal-overlay" id="settings-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-size: 1.25rem; font-weight: 700;">⚙️ Cài Đặt Trình Đọc</h3>
+        <button class="btn-icon" id="btn-close-settings" style="width: 36px; height: 36px;">✕</button>
+      </div>
+
+      <!-- Theme Selector -->
+      <div class="setting-group">
+        <label class="setting-label">Giao diện (Màu nền & Đèn)</label>
+        <div class="theme-options">
+          <button class="theme-btn" data-set-theme="dark">Tối Charcoal</button>
+          <button class="theme-btn" data-set-theme="oled">OLED Đen</button>
+          <button class="theme-btn" data-set-theme="sepia">Giấy Sepia</button>
+          <button class="theme-btn" data-set-theme="light">Sáng Clean</button>
+        </div>
+      </div>
+
+      <!-- Font Selector -->
+      <div class="setting-group">
+        <label class="setting-label">Font Chữ Đọc Sách</label>
+        <div class="font-options">
+          <button class="font-btn" data-set-font="Literata">Literata (Tiêu chuẩn)</button>
+          <button class="font-btn" data-set-font="Merriweather">Merriweather</button>
+          <button class="font-btn" data-set-font="Be Vietnam Pro">Be Vietnam Pro</button>
+        </div>
+      </div>
+
+      <!-- Font Size Slider -->
+      <div class="setting-group">
+        <div class="setting-label">
+          <span>Cỡ chữ:</span>
+          <span id="val-font-size" style="color: var(--accent-color);">19px</span>
+        </div>
+        <div class="slider-container">
+          <input type="range" id="slider-font-size" min="15" max="28" step="1" value="19">
+        </div>
+      </div>
+
+      <!-- Line Height Slider -->
+      <div class="setting-group">
+        <div class="setting-label">
+          <span>Khoảng cách dòng:</span>
+          <span id="val-line-height" style="color: var(--accent-color);">1.85</span>
+        </div>
+        <div class="slider-container">
+          <input type="range" id="slider-line-height" min="1.4" max="2.4" step="0.05" value="1.85">
+        </div>
+      </div>
+
+      <!-- Max Width Slider -->
+      <div class="setting-group">
+        <div class="setting-label">
+          <span>Độ rộng khung đọc:</span>
+          <span id="val-max-width" style="color: var(--accent-color);">820px</span>
+        </div>
+        <div class="slider-container">
+          <input type="range" id="slider-max-width" min="600" max="1100" step="20" value="820">
+        </div>
+      </div>
+
+      <!-- Google Gemini AI Key Config -->
+      <div class="setting-group" style="padding-top: 1rem; border-top: 1px solid var(--border-color);">
+        <label class="setting-label">
+          <span>Google Gemini API Key (Miễn phí 100%)</span>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: var(--accent-color); font-size: 0.8rem; text-decoration: none;">Lấy Key tại AI Studio ↗</a>
+        </label>
+        <input 
+          type="password" 
+          id="gemini-api-key" 
+          class="search-input" 
+          placeholder="Dán API Key (AIzaSy...)" 
+          style="padding: 0.75rem 1rem; font-size: 0.9rem;"
+        >
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.4rem;">
+          Khóa này được lưu an toàn trên trình duyệt của bạn (localStorage). Nếu không nhập, hệ thống sẽ tự động dùng <b>AI Dịch 0Đ (Tự Động)</b> siêu tốc mượt mà mà không cần cài đặt gì.
+        </p>
+
+        <div style="margin-top: 0.75rem;">
+          <label style="font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 0.35rem;">Model AI dịch:</label>
+          <select id="gemini-model-select" style="width: 100%; padding: 0.65rem 0.9rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 0.88rem;">
+            <option value="gemini-2.0-flash">Gemini 2.0 Flash (Khuyên dùng - Nhanh & Mượt nhất)</option>
+            <option value="gemini-1.5-flash">Gemini 1.5 Flash (Dự phòng ổn định)</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+          </select>
+        </div>
+
+        <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-color);">
+          <label style="font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 0.35rem;">
+            <span>🌐 Backend Server URL (Dành cho Cloudflare Pages)</span>
+          </label>
+          <input 
+            type="text" 
+            id="custom-backend-url" 
+            class="search-input" 
+            placeholder="Để trống nếu dùng proxy tự động (hoặc https://...onrender.com)" 
+            style="padding: 0.65rem 0.9rem; font-size: 0.85rem; width: 100%;"
+          >
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;">
+            Tự động gọi <code>/api</code> tương đối khi để trống (chuẩn Cloudflare Pages <code>_redirects</code>). Chỉ điền URL khi muốn ép gọi backend riêng.
+          </p>
+        </div>
+
+        <button class="btn" id="btn-save-gemini" style="width: 100%; margin-top: 1rem;">
+          Lưu Cài Đặt Hệ Thống
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/assets/js/storage.js?v=12"></script>
+  <script src="/assets/js/reader-settings.js?v=12"></script>
+  <script src="/assets/js/app.js?v=12"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js?v=11').then(reg => {
+          reg.update();
+        }).catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
