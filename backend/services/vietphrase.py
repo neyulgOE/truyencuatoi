@@ -49,6 +49,12 @@ CORE_PHRASES: Dict[str, str] = {
     "法宝": "pháp bảo", "灵药": "linh dược", "丹药": "đan dược", "阵法": "trận pháp",
     "功法": "công pháp", "神通": "thần thông", "秘境": "bí cảnh", "洞府": "động phủ",
     "符箓": "phù lục", "傀儡": "khôi lỗi", "灵石": "linh thạch", "灵兽": "linh thú",
+    "器灵": "khí linh", "鬼压床": "bóng đè",
+
+    # Key Works & Authors
+    "季越人": "Quý Việt Nhân", "玄鉴仙族": "Huyền Giám Tiên Tộc", "陆江仙": "Lục Giang Tiên",
+    "太阴吐纳练气诀": "Thái Âm Thổ Nạp Luyện Khí Quyết", "月华纪要秘旨": "Nguyệt Hoa Kỷ Yếu Bí Chỉ",
+    "白鸟鉴中立，画船天上行": "Bạch điểu soi gương nước, Thuyền hoa lướt mây trời",
 
     # Common Narrative & Dialogues
     "微笑道": "mỉm cười nói", "摇了摇头": "lắc đầu", "皱了皱眉": "nhíu mày",

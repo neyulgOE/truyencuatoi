@@ -82,6 +82,12 @@ class NovelTranslator:
 
         # 1. Pinyin to Sino-Vietnamese names heuristic mapping
         pinyin_map = {
+            "Lu Jiangxian": "Lục Giang Tiên", "Lu Jiang Xian": "Lục Giang Tiên", "Lujiangxian": "Lục Giang Tiên",
+            "Lữ Giang Tiên": "Lục Giang Tiên", "Lujiang": "Lục Giang", "Jiangxian": "Giang Tiên",
+            "Li Xiangping": "Lý Hạng Bình", "Li Xiang Ping": "Lý Hạng Bình",
+            "Li Tongya": "Lý Thông Nhai", "Li Tong Ya": "Lý Thông Nhai",
+            "Li Chijing": "Lý Xích Kính", "Li Chi Jing": "Lý Xích Kính",
+            "Li Xuanfeng": "Lý Huyền Phong", "Li Xuan Feng": "Lý Huyền Phong",
             "Qin Shou": "Tần Thủ", "Qinshou": "Tần Thủ",
             "Lin Fan": "Lâm Phàm", "Linfan": "Lâm Phàm",
             "Xiao Yan": "Tiêu Viêm", "Xiaoyan": "Tiêu Viêm",
@@ -89,7 +95,9 @@ class NovelTranslator:
             "Bai Xiaochun": "Bạch Tiểu Thuần", "Baixiaochun": "Bạch Tiểu Thuần",
             "Fang Yuan": "Phương Nguyên", "Fangyuan": "Phương Nguyên",
             "Ning Zhuo": "Ninh Chuyết", "Ningzhuo": "Ninh Chuyết",
-            "Teacher Li": "Thầy Lý", "Mr. Li": "Thầy Lý", "Li teacher": "Thầy Lý"
+            "Teacher Li": "Thầy Lý", "Mr. Li": "Thầy Lý", "Li teacher": "Thầy Lý",
+            "Yuehua": "Nguyệt Hoa", "Taiyin": "Thái Âm", "Dali Mountain": "Đại Lê Sơn", "Michi River": "Mi Xích Hà",
+            "Quý Việt Người": "Quý Việt Nhân",
         }
         for py, hv in pinyin_map.items():
             text = re.sub(r"\b" + re.escape(py) + r"\b", hv, text, flags=re.I)
@@ -108,6 +116,28 @@ class NovelTranslator:
 
         # 3. Novel idioms & clunky expressions smoothing
         phrases = [
+            (r"\b(vũ khí tinh linh|tinh linh khí)\b", "khí linh"),
+            (r"\bbóng ma đè xuống giường\b", "bóng đè"),
+            (r"\bKỹ thuật luyện khí và thở Thái Âm\b", "Thái Âm Thổ Nạp Luyện Khí Quyết"),
+            (r"\bBí mật và bí mật (?:Yuehua|Nguyệt Hoa)\b", "Nguyệt Hoa Kỷ Yếu Bí Chỉ"),
+            (r"\bbãi bỏ tu luyện của ngươi\b", "phế bỏ tu vi của ngươi"),
+            (r"\bbãi bỏ tu luyện\b", "phế bỏ tu vi"),
+            (r"\bnghiệp tu luyện\b", "tu vi"),
+            (r"\bCon chim trắng quan sát sự trung lập và vẽ một chiếc thuyền đang di chuyển trên bầu trời\b", "Bạch điểu soi gương nước, Thuyền hoa lướt mây trời"),
+            (r"\bChim trắng quan sát sự trung lập.*?(?:bầu trời|thiên không)\b", "Bạch điểu soi gương nước, Thuyền hoa lướt mây trời"),
+            (r"\bnuốt chửng nhật nguyệt tinh hoa\b", "thôn thổ nhật nguyệt tinh hoa"),
+            (r"\bnuốt ánh trăng\b", "thôn thổ nguyệt hoa"),
+            (r"\bcâu thần chú màu vàng\b", "phù văn màu vàng"),
+            (r"\bphép thuật màu vàng\b", "phù văn màu vàng"),
+            (r"\bthần chú màu vàng\b", "phù văn màu vàng"),
+            (r"\bnhà cho thuê\b", "phòng trọ"),
+            (r"\bngôi nhà thuê\b", "phòng trọ"),
+            (r"\bnhà thuê\b", "phòng trọ"),
+            (r"\bthay đổi kế hoạch\b", "sửa phương án"),
+            (r"\bmất đi ý thức\b", "xóa sạch linh trí"),
+            (r"\bchiếc TV màn hình dày\b", "chiếc tivi đầu to thời trước"),
+            (r"\bMột đòn như vậy\b", "Cú va chạm này"),
+            (r"\btu sĩ tiên nhân\b", "tu sĩ tu tiên"),
             (r"\bngười đứng thứ hai trong lớp\b", "đứng thứ hai toàn khối"),
             (r"\bngười đứng đầu trong lớp\b", "đứng đầu toàn khối"),
             (r"\bkhông tìm cách tiến bộ\b", "không chịu cầu tiến"),

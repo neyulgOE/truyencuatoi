@@ -1,5 +1,6 @@
 from backend.scrapers.base import BaseScraper, NovelDetail, ChapterContent
 from backend.scrapers.shu69 import Shu69Scraper
+from backend.scrapers.novel85 import EightFiveNovelScraper
 from backend.scrapers.metruyenchu import MeTruyenChuScraper
 from backend.scrapers.truyenfull import TruyenFullScraper
 from backend.scrapers.generic import GenericScraper
@@ -9,6 +10,7 @@ class ScraperManager:
     def __init__(self):
         self.scrapers: list[BaseScraper] = [
             Shu69Scraper(),
+            EightFiveNovelScraper(),
             MeTruyenChuScraper(),
             TruyenFullScraper(),
             GenericScraper(),
